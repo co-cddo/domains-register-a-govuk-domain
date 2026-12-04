@@ -22,6 +22,9 @@ collectstatic:
 makemigrations:
 	docker compose run --entrypoint "python manage.py makemigrations" web
 
+upgrade-packages:
+	docker compose run --entrypoint "uv sync" web
+
 migrate-devserver:
 	docker exec -it `docker ps --format '{{.Names}}' | grep web` ./manage.py migrate
 
