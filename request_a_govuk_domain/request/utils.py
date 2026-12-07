@@ -6,6 +6,7 @@ import clamd
 from django.conf import settings
 from django.core.exceptions import BadRequest, ValidationError
 from django.core.files.uploadedfile import UploadedFile
+from django.core.files.uploadhandler import MemoryFileUploadHandler, StopUpload
 from notifications_python_client import NotificationsAPIClient
 
 from request_a_govuk_domain.request.models import RegistrantTypeChoices
@@ -16,19 +17,43 @@ from request_a_govuk_domain.request.models.storage_util import select_storage
 
 logger = logging.getLogger(__name__)
 
-# The translation map translates the yes/no value stored in the session to human-readable values that will be shown
-# in the emails. The translated values are based on what gets shown on the "Answers" page in the front-end
+# The translation map translates the yes/no value stored in the session to
+# human-readable values that will be shown
+# in the emails. The translated values are based on what gets shown on the "Answers"
+# page in the front-end
 YES_NO_TRANSLATION_MAP = {
     "yes": "Yes, evidence provided",
     "no": "No evidence provided",
 }
 
-# The translation map translates the domain purpose value stored in the session to human-readable values that will
-# be shown in the emails. The translated values are based on what gets shown on the "Answers" page in the front-end
+# The translation map translates the domain purpose value stored in the session to
+# human-readable values that will
+# be shown in the emails. The translated values are based on what gets shown on the
+# "Answers" page in the front-end
 DOMAIN_PURPOSE_TRANSLATION_MAP = {
     "website-email": "Website (may include email)",
     "email-only": "Email only",
 }
+
+
+class AlwaysMemoryUploadHandler(MemoryFileUploadHandler):
+    """
+    Store uploads in memory and stop receiving a file once it exceeds the configured
+    memory upload limit, so sensitive data is never written to a temporary file.
+    """
+
+    def receive_data_chunk(self, raw_data, start):
+        """
+        Receive a chunk of data from the uploaded file. If the upload exceeds the
+        configured memory upload limit, raise StopUpload to stop receiving the file.
+        This prevents sensitive data from being written to a temporary file.
+        :param raw_data:
+        :param start:
+        :return:
+        """
+        if not self.activated or start + len(raw_data) > settings.FILE_UPLOAD_MAX_MEMORY_SIZE:
+            raise StopUpload(connection_reset=True)
+        return super().receive_data_chunk(raw_data, start)
 
 
 def handle_uploaded_file(file: UploadedFile, session_id: str | None) -> str | None:
@@ -36,7 +61,7 @@ def handle_uploaded_file(file: UploadedFile, session_id: str | None) -> str | No
     How and where to save a file that the user has uploaded
 
     :param file: a File object
-    :param session_id for the current session
+    :param session_id: for the current session
     :return: the name of the file as store on the server
     """
     if file.name is None:
@@ -46,10 +71,7 @@ def handle_uploaded_file(file: UploadedFile, session_id: str | None) -> str | No
 
     saved_filename = f"{session_id}/{uuid.uuid4()}{file_extension}"
     storage = select_storage()
-    if not settings.S3_STORAGE_ENABLED:
-        file_path = os.path.join(settings.MEDIA_ROOT, saved_filename)
-    else:
-        file_path = saved_filename
+    file_path = saved_filename
     logger.info(f"Saving {file.name} in to {file_path}")
     storage.save(file_path, file)
     return saved_filename
@@ -61,7 +83,10 @@ def validate_file_infection(file):
     Raises a ValidationError
     """
     if settings.IS_SCANNING_ENABLED:
-        cd = clamd.ClamdNetworkSocket(settings.CLAMD_TCP_ADDR, settings.CLAMD_TCP_SOCKET)
+        cd = clamd.ClamdNetworkSocket(
+            settings.CLAMD_TCP_ADDR,
+            settings.CLAMD_TCP_SOCKET,
+        )
         result = cd.instream(file)
 
         if result and result["stream"][0] == "FOUND":
@@ -97,7 +122,8 @@ def route_number(session_data: dict) -> dict[str, int]:
                 route["secondary"] = 10
         else:
             route["primary"] = 4
-    # Override the secondary route so we always go to domain selection if the confirmation is not present
+    # Override the secondary route so we always go to domain selection if the
+    # confirmation is not present
     if session_data.get("domain_confirmation") == "no":
         route["secondary"] = 12
     return route
@@ -106,7 +132,8 @@ def route_number(session_data: dict) -> dict[str, int]:
 def is_valid_session_data(rd: dict) -> bool:
     """
     check that registration data contained in a session dictionary is correct or note.
-    Depending on the route taken by the users, some session fields should be present or not,
+    Depending on the route taken by the users, some session fields should be present
+    or not,
     or have specific value.
     :param rd: registration data as a dictionary
     :return: true is the data is valid, false otherwise
@@ -175,19 +202,24 @@ def is_valid_session_data(rd: dict) -> bool:
 
 def get_registration_data(request) -> dict:
     """
-    Returns the registration dictionary or raise a 400 error (Bad Request) or it's missing,
-    since if it happens it probably means that the user's jumped to a random page without
+    Returns the registration dictionary or raise a 400 error (Bad Request) or it's
+    missing,
+    since if it happens it probably means that the user's jumped to a random page
+    without
     being in an active session.
     """
     try:
         return request.session["registration_data"]
     except KeyError:
-        raise BadRequest("No session data found. User's probably gone to a random page without a session")
+        raise BadRequest(
+            "No session data found. User's probably gone to a random page without a session",
+        )
 
 
 def add_to_session(form, request, field_names: list[str]) -> dict:
     """
-    Common utility method to clean the list of fields and save them in the session. This is to save boilerplate code.
+    Common utility method to clean the list of fields and save them in the session.
+    This is to save boilerplate code.
 
     :param form: form object
     :param request: request object
@@ -223,8 +255,10 @@ def get_env_variable(key: str, default=None) -> str:
 
 def translate_notify_missing_service_id_error(e):
     """
-    If the Notify API key is invalid, then Notify API throws an error message saying "Missing service ID" which is
-    not very clear. This method is to translate that message to more clear message ""Notify API key seems
+    If the Notify API key is invalid, then Notify API throws an error message saying
+    "Missing service ID" which is
+    not very clear. This method is to translate that message to more clear message
+    ""Notify API key seems
     invalid"
     """
     error_type = type(e).__name__
@@ -241,10 +275,14 @@ def get_notification_client() -> NotificationsAPIClient | None:
     """
     notify_api_key = get_env_variable("NOTIFY_API_KEY")
 
-    # If api key is found then create and return NotificationsAPIClient, else log that it was not found
-    # This check is necessary for github actions ( where "NOTIFY_API_KEY" is not set and during build all the
-    # cypress tests would fail where they reach Application submitted page, where the application will try to
-    # send mail ). It is also needed for local environment if "NOTIFY_API_KEY" is not set
+    # If api key is found then create and return NotificationsAPIClient, else log
+    # that it was not found
+    # This check is necessary for github actions ( where "NOTIFY_API_KEY" is not set
+    # and during build all the
+    # cypress tests would fail where they reach Application submitted page, where the
+    # application will try to
+    # send mail ). It is also needed for local environment if "NOTIFY_API_KEY" is not
+    # set
     if notify_api_key:
         try:
             notifications_client = NotificationsAPIClient(notify_api_key)
@@ -278,12 +316,19 @@ def send_email(email_address: str, template_id: str, personalisation: dict) -> N
             personalisation=personalisation,
         )
 
-        # Save the notification response id, to track it's status ( failed/delivered ) later asynchronously
+        # Save the notification response id, to track it's status ( failed/delivered
+        # ) later asynchronously
         notification_response_id = NotificationResponseID(id=response["id"])
         notification_response_id.save()
 
 
-def personalisation(reference: str, registration_data: dict[str, str | None]) -> dict[str, str | None]:
+def personalisation(
+    reference: str,
+    registration_data: dict[str, str | None],
+) -> dict[
+    str,
+    str | None,
+]:
     """
     Creates personalisation dictionary to be used in the GovUK Notify templates
 
@@ -308,7 +353,9 @@ def personalisation(reference: str, registration_data: dict[str, str | None]) ->
         "domain_name": registration_data["domain_name"],
         "reference": reference,
         "registrar_name": registration_data["registrar_name"],
-        "registrant_type": RegistrantTypeChoices.get_label(registration_data["registrant_type"]),
+        "registrant_type": RegistrantTypeChoices.get_label(
+            registration_data["registrant_type"],
+        ),
         "domain_purpose": domain_purpose_personalisation,
         "exemption": exemption_personalisation,
         "written_permission": written_permission_personalisation,
@@ -322,9 +369,13 @@ def personalisation(reference: str, registration_data: dict[str, str | None]) ->
     }
 
 
-def route_specific_email_template(email_type: str, registration_data: dict[str, str]) -> str:
+def route_specific_email_template(
+    email_type: str,
+    registration_data: dict[str, str],
+) -> str:
     """
-    Derive the email template based on email type ( confirmation/approval/rejection ) and route (central government/
+    Derive the email template based on email type ( confirmation/approval/rejection )
+    and route (central government/
     parish council etc.) derived from registration data
 
     :param email_type: email type (confirmation/approval/rejection)
@@ -358,9 +409,13 @@ def variable_page_content(_request):
         context = {
             "PHASE_CLASS": "",
             "PHASE_HEADER": "Beta",
-            "PHASE_CONTENT": "<div class='govuk-phase-banner__text'>This is a new service. Help us improve it, "
-            "<a class='govuk-link' href='https://surveys.domains.gov.uk/s/VCVZSB/' target='_blank'>"
-            "report a problem or give your feedback (opens in new tab)</a>.</div>",
+            "PHASE_CONTENT": "<div class='govuk-phase-banner__text'>This is a new "
+            "service. Help us improve it, "
+            "<a class='govuk-link' "
+            "href='https://surveys.domains.gov.uk/s/VCVZSB/' "
+            "target='_blank'>"
+            "report a problem or give your feedback (opens in new "
+            "tab)</a>.</div>",
         }
 
     # Google Tag Manager ID for inclusion in the HTML markup
