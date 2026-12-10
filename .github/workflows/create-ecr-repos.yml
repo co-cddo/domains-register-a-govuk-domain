@@ -14,7 +14,6 @@ on:
         options:
           - PLATFORM_DEV
           - PLATFORM_TEST
-          - MISP
           - PLATFORM_STAGING
           - PLATFORM_PROD
 

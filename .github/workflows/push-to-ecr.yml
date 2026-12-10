@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: Target environment (PLATFORM_DEV, PLATFORM_TEST, MISP,  PLATFORM_STAGING, PLATFORM_PROD)
+        description: Target environment (PLATFORM_DEV, PLATFORM_TEST,  PLATFORM_STAGING, PLATFORM_PROD)
         required: true
         type: string
       ref:
