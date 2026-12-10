@@ -24,7 +24,8 @@ COPY pyproject.toml uv.lock /app/
 
 WORKDIR /app
 
-RUN uv sync --frozen --no-cache ${UV_SYNC_ARGS}
+RUN uv sync --frozen --no-cache ${UV_SYNC_ARGS} && \
+    chown -R govuk_domain:govuk_domain /opt/venv
 
 COPY manage.py /app/
 COPY request_a_govuk_domain /app/request_a_govuk_domain

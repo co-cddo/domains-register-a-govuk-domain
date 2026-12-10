@@ -20,7 +20,7 @@ from environ import Env
 
 env = Env(
     # set casting, default value
-    DEBUG=(bool, False)
+    DEBUG=(bool, False),
 )
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -41,7 +41,14 @@ if DEBUG:
 
     load_dotenv()
 
-SECRET_KEY: str = str(uuid.uuid4()) if DEBUG else env.str("SECRET_KEY", default="not_set")
+SECRET_KEY: str = (
+    str(uuid.uuid4())
+    if DEBUG
+    else env.str(
+        "SECRET_KEY",
+        default="not_set",
+    )
+)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 ENVIRONMENT = env.str("ENVIRONMENT", default=None)
@@ -49,7 +56,10 @@ ENVIRONMENT = env.str("ENVIRONMENT", default=None)
 # AWS related settings
 IS_AWS: bool = env.bool("IS_AWS", default=False)
 IS_SCANNING_ENABLED: bool = env.bool("SCANNING_ENABLED", default=True)
-AWS_STORAGE_BUCKET_NAME = env.str("S3_MEDIA_ROOT", default=f"registration-app-media-root-{ENVIRONMENT}")
+AWS_STORAGE_BUCKET_NAME = env.str(
+    "S3_MEDIA_ROOT",
+    default=f"registration-app-media-root-{ENVIRONMENT}",
+)
 
 # Application definition
 
@@ -94,8 +104,8 @@ MIDDLEWARE = [
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
 FILE_UPLOAD_HANDLERS = [
+    # Always use the in memory file upload handler, so nothing is saved to disk.
     "django.core.files.uploadhandler.MemoryFileUploadHandler",
-    "django.core.files.uploadhandler.TemporaryFileUploadHandler",
 ]
 
 ROOT_URLCONF = "request_a_govuk_domain.urls"
@@ -138,11 +148,14 @@ if "RDS_DB_NAME" in os.environ:
             "OPTIONS": {
                 "connect_timeout": 5,
             },
-        }
+        },
     }
 else:
     DATABASES = {
-        "default": env.db_url(default="postgresql:///govuk_domain", engine="psqlextra.backend"),
+        "default": env.db_url(
+            default="postgresql:///govuk_domain",
+            engine="psqlextra.backend",
+        ),
     }
 
 # Password validation
@@ -212,7 +225,8 @@ LOGGING = {
             "propagate": True,
         },
         "django": {
-            # remove the console handler from this level as it is already attached at the root level.
+            # remove the console handler from this level as it is already attached at
+            # the root level.
             "handlers": ["mail_admins"],
             "level": "INFO",
             "propagate": True,
@@ -222,7 +236,12 @@ LOGGING = {
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 STATIC_URL = "/assets/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 # Django Whitenoise Configuration
@@ -238,10 +257,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # https://djangosnippets.org/snippets/1303/
 CONTENT_TYPES = ["png", "jpeg", "jpg", "pdf"]
-# 10 MB
+
+# File upload size limit settings
+
+# 10 MB - MAx size allowed to store in the system
 MAX_UPLOAD_SIZE = "10485760"
 
-CLAMD_TCP_ADDR = env.str("CLAMD_TCP_ADDR", default="clamav.internal-domains-registry-cluster")
+# 10MB limit for file upload
+FILE_UPLOAD_MAX_MEMORY_SIZE = int(MAX_UPLOAD_SIZE)
+
+CLAMD_TCP_ADDR = env.str(
+    "CLAMD_TCP_ADDR",
+    default="clamav.internal-domains-registry-cluster",
+)
 CLAMD_TCP_SOCKET = 3310
 
 # Cross-site request forgery protection
@@ -279,8 +307,8 @@ CSP_REPORT_ONLY = False
 # If we want to test CSP breaches we need to set a fake reporting URL, so the tests
 # check if it's been called.
 if "TEST_CSP" in os.environ:
-    CSP_REPORT_URI = "/csp-report"  # The URI doesn't exist but is intercepted by the test suite
-
+    CSP_REPORT_URI = "/csp-report"  # The URI doesn't exist but is intercepted by the
+    # test suite
 
 # HTTP Strict Transport Security settings
 # Tell browsers to only use HTTPS for a year
@@ -295,7 +323,8 @@ if SENTRY_DSN is not None:
 
     def traces_sampler(sampling_context):
         # Disable the health check and the email failure task sampling and
-        # also reduce the sampling for other events by 1/5, for the prod environment we sample 100%
+        # also reduce the sampling for other events by 1/5, for the prod environment
+        # we sample 100%
         if (
             sampling_context["transaction_context"]["name"]
             == "request_a_govuk_domain.request.tasks.check_email_failure_and_notify"
@@ -321,14 +350,21 @@ S3_STORAGE_ENABLED = env.bool("S3_STORAGE_ENABLED", default=IS_AWS)
 CELERY_BROKER_URL = env.str("CELERY_BROKER_URL", "redis://localhost/0")
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_TASK_DEFAULT_QUEUE = env.str("QUEUE_NAME", "celery")
-CELERY_BEAT_SCHEDULE_FILENAME = env.str("CELERY_BEAT_SCHEDULE_FILENAME", default="celerybeat-schedule")
+CELERY_BEAT_SCHEDULE_FILENAME = env.str(
+    "CELERY_BEAT_SCHEDULE_FILENAME",
+    default="celerybeat-schedule",
+)
 CELERY_BROKER_TRANSPORT_OPTIONS = env.json("CELERY_BROKER_TRANSPORT_OPTIONS", {})
-# The setting "CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True" is to get rid of the following deprecation warning
+# The setting "CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True" is to get rid of the
+# following deprecation warning
 # message, which shows up in the Cloudwatch Celery worker logs
 #
-# PendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
-# whether broker connection retries are made during startup in Celery 6.0 and above. If you wish to retain the
-# existing behavior for retrying connections on startup, you should set broker_connection_retry_on_startup to True.
+# PendingDeprecationWarning: The broker_connection_retry configuration setting will
+# no longer determine
+# whether broker connection retries are made during startup in Celery 6.0 and above.
+# If you wish to retain the
+# existing behavior for retrying connections on startup, you should set
+# broker_connection_retry_on_startup to True.
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 # Apply the filter only if we are running under the Gunicorn server on AWS.

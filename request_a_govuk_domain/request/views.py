@@ -3,6 +3,7 @@ import random
 import string
 from datetime import datetime
 
+from django.conf import settings
 from django.core.exceptions import BadRequest
 from django.db import transaction
 from django.http import (
@@ -13,6 +14,7 @@ from django.http import (
     HttpResponseNotFound,
 )
 from django.shortcuts import redirect, render
+from django.template.defaultfilters import filesizeformat
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import RedirectView, TemplateView
@@ -570,6 +572,36 @@ class UploadView(FormView):
         self.success_url = reverse_lazy(f"{self.page_type}_upload_confirm")
         self.template_name = f"{self.page_type}_upload.html"
         return super().__init__()
+
+    def post(self, request, *args, **kwargs):
+        """
+        Check if the file was sucessfully uploaded.
+        If not (handler didnt get activated), then
+        raise an error for invalid file size as
+        that is the only condition to cause this.
+        :param request:
+        :param args:
+        :param kwargs:
+        :return:
+        """
+        if not request.FILES:
+            handlers = request.upload_handlers
+
+            if not any(handler.activated for handler in handlers):
+                # Handler was not activated, which means the file was too large and
+                # the upload was aborted.
+                form = self.get_form()
+                # Remove the existing error for the file field.
+                # This would be generated due to file not being present as we aborted
+                # the upload in the upload handler.
+                form.errors.pop("file", None)
+                form.add_error(
+                    "file",
+                    f"The selected file must be smaller than "
+                    f"{filesizeformat(settings.MAX_UPLOAD_SIZE).split('.')[0]}MB",
+                )
+                return self.form_invalid(form)
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         saved_filename = handle_uploaded_file(self.request.FILES["file"], self.request.session.session_key)
