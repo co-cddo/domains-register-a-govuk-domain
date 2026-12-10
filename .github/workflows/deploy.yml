@@ -1,9 +1,9 @@
-name: Deploy - Dev/Test/MISP
+name: Deploy - Dev/Test
 
 #######################################################
 # Image deployment route to ECR
 # PR to main deploys to     => dev
-# push to main deploys to   => dev, test, misp
+# push to main deploys to   => dev, test
 # Staging and Prod are driven by releases (release.yml)
 #######################################################
 #
@@ -42,13 +42,4 @@ jobs:
     uses: ./.github/workflows/push-to-ecr.yml
     with:
       environment: PLATFORM_TEST
-    secrets: inherit
-
-  deploy-misp:
-    name: Deploy MISP
-    if: github.event_name == 'push'
-    needs: deploy-test
-    uses: ./.github/workflows/push-to-ecr.yml
-    with:
-      environment: MISP
     secrets: inherit
