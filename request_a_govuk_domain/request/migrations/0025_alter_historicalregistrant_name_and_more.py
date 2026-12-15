@@ -4,60 +4,59 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('request', '0024_application_approval_or_rejection_comment_and_more'),
+        ("request", "0024_application_approval_or_rejection_comment_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='historicalregistrant',
-            name='name',
+            model_name="historicalregistrant",
+            name="name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='historicalregistrantperson',
-            name='name',
+            model_name="historicalregistrantperson",
+            name="name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='historicalregistrar',
-            name='name',
+            model_name="historicalregistrar",
+            name="name",
             field=models.CharField(db_index=True, max_length=100),
         ),
         migrations.AlterField(
-            model_name='historicalregistrarperson',
-            name='name',
+            model_name="historicalregistrarperson",
+            name="name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='historicalregistrypublishedperson',
-            name='name',
+            model_name="historicalregistrypublishedperson",
+            name="name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='registrant',
-            name='name',
+            model_name="registrant",
+            name="name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='registrantperson',
-            name='name',
+            model_name="registrantperson",
+            name="name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='registrar',
-            name='name',
+            model_name="registrar",
+            name="name",
             field=models.CharField(max_length=100, unique=True),
         ),
         migrations.AlterField(
-            model_name='registrarperson',
-            name='name',
+            model_name="registrarperson",
+            name="name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='registrypublishedperson',
-            name='name',
+            model_name="registrypublishedperson",
+            name="name",
             field=models.CharField(max_length=100),
         ),
     ]

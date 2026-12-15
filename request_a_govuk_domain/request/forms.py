@@ -56,9 +56,7 @@ class RegistrarDetailsForm(forms.Form):
     registrar_phone = forms.CharField(
         label="Telephone number",
         max_length=20,
-        error_messages={
-            "max_length": "The telephone number must be 20 characters or fewer"
-        },
+        error_messages={"max_length": "The telephone number must be 20 characters or fewer"},
         help_text="Enter a UK phone number",
         validators=[
             PhoneNumberValidator("Enter a telephone number, like 01632 960 001, 03034 443 000 or 07700 900 982")
@@ -68,9 +66,7 @@ class RegistrarDetailsForm(forms.Form):
     registrar_email = forms.CharField(
         label="Email address",
         max_length=100,
-        error_messages={
-            "max_length": "The email address must be 100 characters or fewer"
-        },
+        error_messages={"max_length": "The email address must be 100 characters or fewer"},
         help_text="We will use this email to contact you about the application.",
         validators=[EmailValidator("Enter an email address in the correct format, like name@example.co.uk")],
     )
@@ -135,7 +131,7 @@ class RegistrantTypeForm(forms.Form):
             ),
             Button("submit", "Continue"),
         )
-        self.fields["registrant_type"].error_messages["required"] = "Select the registrant's organisation type"
+        self.fields["registrant_type"].error_messages["required"] = "Select the registrant’s organisation type"
 
 
 class DomainForm(forms.Form):
@@ -206,25 +202,19 @@ class RegistrantDetailsForm(forms.Form):
     registrant_organisation = forms.CharField(
         label="Organisation name",
         max_length=100,
-        error_messages={
-            "max_length": "The registrant’s organisation name must be 100 characters or fewer"
-        },
+        error_messages={"max_length": "The registrant’s organisation name must be 100 characters or fewer"},
     )
 
     registrant_full_name = forms.CharField(
         label="Full name",
         max_length=100,
-        error_messages={
-            "max_length": "The registrant’s full name must be 100 characters or fewer"
-        },
+        error_messages={"max_length": "The registrant’s full name must be 100 characters or fewer"},
     )
 
     registrant_phone = forms.CharField(
         label="Telephone number",
         max_length=20,
-        error_messages={
-            "max_length": "The registrant’s telephone number must be 20 characters or fewer"
-        },
+        error_messages={"max_length": "The registrant’s telephone number must be 20 characters or fewer"},
         help_text="Enter a UK phone number",
         validators=[
             PhoneNumberValidator("Enter a telephone number, like 01632 960 001, 03034 443 000 or 07700 900 982")
@@ -234,9 +224,7 @@ class RegistrantDetailsForm(forms.Form):
     registrant_email = forms.CharField(
         label="Email address",
         max_length=100,
-        error_messages={
-            "max_length": "The registrant’s email address must be 100 characters or fewer"
-        },
+        error_messages={"max_length": "The registrant’s email address must be 100 characters or fewer"},
         help_text="Use a current work email address for the registrant.",
         validators=[EmailValidator("Enter an email address in the correct format, like name@example.co.uk")],
     )
@@ -267,19 +255,17 @@ class RegistrantDetailsForm(forms.Form):
         )
         if self.change:
             self.helper.layout.fields.append(Button.secondary("back_to_answers", "Back to answers"))
-        self.fields["registrant_organisation"].error_messages["required"] = "Enter the registrant's organisation name"
-        self.fields["registrant_full_name"].error_messages["required"] = "Enter the registrant's full name"
-        self.fields["registrant_phone"].error_messages["required"] = "Enter the registrant's telephone number"
-        self.fields["registrant_email"].error_messages["required"] = "Enter the registrant's current email address"
+        self.fields["registrant_organisation"].error_messages["required"] = "Enter the registrant’s organisation name"
+        self.fields["registrant_full_name"].error_messages["required"] = "Enter the registrant’s full name"
+        self.fields["registrant_phone"].error_messages["required"] = "Enter the registrant’s telephone number"
+        self.fields["registrant_email"].error_messages["required"] = "Enter the registrant’s current email address"
 
 
 class RegistryDetailsForm(forms.Form):
     registrant_role = forms.CharField(
         label="Role name",
         max_length=100,
-        error_messages={
-            "max_length": "The registrant’s role name must be 100 characters or fewer"
-        },
+        error_messages={"max_length": "The registrant’s role name must be 100 characters or fewer"},
     )
 
     def __init__(self, *args, **kwargs):
@@ -290,13 +276,11 @@ class RegistryDetailsForm(forms.Form):
         self.fields["registrant_contact_email"] = forms.CharField(
             label="Email address",
             max_length=100,
-            error_messages={
-                "max_length": "The registrant’s role-based email address must be 100 characters or fewer"
-            },
+            error_messages={"max_length": "The registrant’s role-based email address must be 100 characters or fewer"},
             help_text=f"Use a role-based email address, like {self.hint_email}.",
             validators=[
                 EmailValidator(
-                    """Enter the registrant's role-based email address in the correct format,
+                    """Enter the registrant’s role-based email address in the correct format,
                     like itsupport@organisation.gov.uk"""
                 )
             ],
@@ -312,9 +296,9 @@ class RegistryDetailsForm(forms.Form):
             ),
             Button("submit", "Continue"),
         )
-        self.fields["registrant_role"].error_messages["required"] = "Enter the registrant's role name"
+        self.fields["registrant_role"].error_messages["required"] = "Enter the registrant’s role name"
         self.fields["registrant_contact_email"].error_messages["required"] = (
-            "Enter the registrant's role-based email address"
+            "Enter the registrant’s role-based email address"
         )
 
 
