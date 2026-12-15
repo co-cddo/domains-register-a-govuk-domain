@@ -1,6 +1,22 @@
 import './base.cy'
 
 describe('Error messages for registrant details', () => {
+  it('tries a long name for a registrant', () => {
+    cy.goToRegistrantDetails()
+    cy.fillOutRegistrantDetails(
+      'Littleton PC',
+      'Robert Smithzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+      '01225672345',
+      'rob@example.com'
+    )
+
+    // page shouldn't change
+    cy.checkPageTitleIncludes('Registrant details')
+
+    // but display the length error
+    cy.confirmProblem("The registrant's full name must be 100 characters or fewer", 1)
+  })
+
   it('tries a series of bad or missing data', () => {
     cy.goToRegistrantDetails()
 

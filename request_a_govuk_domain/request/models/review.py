@@ -32,7 +32,9 @@ class Review(models.Model):
 
     application = models.OneToOneField(Application, on_delete=models.CASCADE)
 
-    registrar_details = models.CharField(choices=RegistrarDetailsReviewChoices.choices, blank=False, null=True)
+    registrar_details = models.CharField(
+        choices=RegistrarDetailsReviewChoices.choices, blank=False, null=True, max_length=100
+    )
     registrar_details_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
         validators=[MinLengthValidator(NOTES_MIN_LENGTH)],
@@ -41,7 +43,7 @@ class Review(models.Model):
     )
 
     domain_name_availability = models.CharField(
-        choices=DomainNameAvailabilityReviewChoices.choices, blank=False, null=True
+        choices=DomainNameAvailabilityReviewChoices.choices, blank=False, null=True, max_length=100
     )
     domain_name_availability_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
@@ -50,7 +52,9 @@ class Review(models.Model):
         null=True,
     )
 
-    registrant_org = models.CharField(choices=RegistrantOrgReviewChoices.choices, blank=False, null=True)
+    registrant_org = models.CharField(
+        choices=RegistrantOrgReviewChoices.choices, blank=False, null=True, max_length=100
+    )
     registrant_org_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
         validators=[MinLengthValidator(NOTES_MIN_LENGTH)],
@@ -58,7 +62,9 @@ class Review(models.Model):
         null=True,
     )
 
-    registrant_person = models.CharField(choices=RegistrantPersonReviewChoices.choices, blank=False, null=True)
+    registrant_person = models.CharField(
+        choices=RegistrantPersonReviewChoices.choices, blank=False, null=True, max_length=100
+    )
     registrant_person_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
         validators=[MinLengthValidator(NOTES_MIN_LENGTH)],
@@ -66,7 +72,9 @@ class Review(models.Model):
         null=True,
     )
 
-    registrant_permission = models.CharField(choices=RegistrantPermissionReviewChoices.choices, blank=False, null=True)
+    registrant_permission = models.CharField(
+        choices=RegistrantPermissionReviewChoices.choices, blank=False, null=True, max_length=100
+    )
     registrant_permission_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
         validators=[MinLengthValidator(NOTES_MIN_LENGTH)],
@@ -74,7 +82,9 @@ class Review(models.Model):
         null=True,
     )
 
-    policy_exemption = models.CharField(choices=PolicyExemptionReviewChoices.choices, blank=False, null=True)
+    policy_exemption = models.CharField(
+        choices=PolicyExemptionReviewChoices.choices, blank=False, null=True, max_length=100
+    )
     policy_exemption_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
         validators=[MinLengthValidator(NOTES_MIN_LENGTH)],
@@ -82,7 +92,9 @@ class Review(models.Model):
         null=True,
     )
 
-    domain_name_rules = models.CharField(choices=DomainNameRulesReviewChoices.choices, blank=False, null=True)
+    domain_name_rules = models.CharField(
+        choices=DomainNameRulesReviewChoices.choices, blank=False, null=True, max_length=100
+    )
     domain_name_rules_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
         validators=[MinLengthValidator(NOTES_MIN_LENGTH)],
@@ -91,7 +103,7 @@ class Review(models.Model):
     )
 
     registrant_senior_support = models.CharField(
-        choices=RegistrantSeniorSupportReviewChoices.choices, blank=False, null=True
+        choices=RegistrantSeniorSupportReviewChoices.choices, blank=False, null=True, max_length=100
     )
     registrant_senior_support_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
@@ -100,7 +112,9 @@ class Review(models.Model):
         null=True,
     )
 
-    registry_details = models.CharField(choices=RegistryDetailsReviewChoices.choices, blank=False, null=True)
+    registry_details = models.CharField(
+        choices=RegistryDetailsReviewChoices.choices, blank=False, null=True, max_length=100
+    )
     registry_details_notes = models.TextField(
         max_length=NOTES_MAX_LENGTH,
         validators=[MinLengthValidator(NOTES_MIN_LENGTH)],
@@ -154,5 +168,5 @@ class Review(models.Model):
 
 
 class ReviewFormGuidance(models.Model):
-    name = models.CharField()
-    how_to = models.CharField()
+    name = models.CharField(max_length=100)
+    how_to = models.CharField(max_length=5000)
