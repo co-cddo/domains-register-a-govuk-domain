@@ -20,14 +20,18 @@ def domain_validator(domain_name: str):
     https://datatracker.ietf.org/doc/html/rfc1034#page-11,
     https://www.rfc-editor.org/rfc/rfc2181#section-11
     """
-    domain_input_regexp = re.compile("^[a-z][a-z0-9-]+[a-z0-9](\\.gov\\.uk)?$")  # based on RFC1035
+    domain_input_regexp = re.compile(
+        r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.gov\.uk",
+    )
 
+    if "." in domain_name.removesuffix(".gov.uk"):
+        raise ValidationError("The .gov.uk domain name must not include any dots")
     if not (3 <= len(domain_name.split(".")[0]) <= 63):
         raise ValidationError("The .gov.uk domain name must be between 3 and 63 characters")
-    if not domain_input_regexp.match(domain_name):
+    if not domain_input_regexp.fullmatch(domain_name):
         raise ValidationError(
-            "The .gov.uk domain name must only include a to z, "
-            "alphanumberic characters and special characters such as hyphens."
+            "The .gov.uk domain name must only include lower-case letters, numbers and hyphens. "
+            "The name must not start or end with a hyphen."
         )
 
 
@@ -129,7 +133,7 @@ class DomainForm(forms.Form):
 
     def clean_domain_name(self) -> str:
         domain_typed: str = self.cleaned_data["domain_name"].strip().lower()
-        if ".gov.uk" not in domain_typed:
+        if not domain_typed.endswith(".gov.uk"):
             domain_typed = domain_typed + ".gov.uk"
 
         # check for the domain length and regex
