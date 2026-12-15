@@ -120,7 +120,7 @@ class Application(models.Model):
     # enable users to select e.g. a registrant from a previous record so
     # perhaps we do nothing.
     domain_name = models.CharField(max_length=253)
-    domain_purpose = models.CharField(null=True, blank=True)
+    domain_purpose = models.CharField(null=True, blank=True, max_length=100)
     registrar_person = models.ForeignKey(
         RegistrarPerson, on_delete=models.CASCADE, related_name="registrar_application"
     )

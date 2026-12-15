@@ -39,7 +39,7 @@ class Registrant(models.Model):
     An organisation seeking to register a new .gov.uk domain
     """
 
-    name = models.CharField()
+    name = models.CharField(max_length=100)
     type = models.CharField(choices=RegistrantTypeChoices.choices, max_length=100)
 
     # maintain history
@@ -61,7 +61,7 @@ class Registrar(models.Model):
     in advance.
     """
 
-    name = models.CharField(unique=True)
+    name = models.CharField(max_length=100, unique=True)
     active = models.BooleanField(default=True)
 
     # maintain history

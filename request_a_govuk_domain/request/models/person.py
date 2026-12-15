@@ -9,8 +9,8 @@ class Person(models.Model):
     describe a person.
     """
 
-    name = models.CharField()  # We don't need to set a max under Django 4.2
-    email_address = models.EmailField(max_length=320)
+    name = models.CharField(max_length=100)
+    email_address = models.EmailField(max_length=100)
     phone_number = PhoneNumberField(blank=True)
 
     # maintain history
@@ -58,7 +58,7 @@ class RegistryPublishedPerson(Person):
     the purpose of the same application but doesn't have to be.
     """
 
-    role = models.CharField()
+    role = models.CharField(max_length=100)
 
     class Meta:
         unique_together = ("email_address", "role")
